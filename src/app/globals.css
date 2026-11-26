@@ -10,6 +10,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-pixel: var(--font-doto);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,5 +23,62 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
 }
+
+/* Landing animations, modeled on base.org/stocksmaxxing */
+@keyframes marquee-scroll-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes illo-pulse {
+  0% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.2); }
+  100% { opacity: 0.7; transform: scale(1); }
+}
+@keyframes chart-breathe {
+  0%, 100% { opacity: 0.55; transform: translateY(2px); }
+  50% { opacity: 1; transform: translateY(-2px); }
+}
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes draw-line {
+  from { stroke-dashoffset: 400; }
+  to { stroke-dashoffset: 0; }
+}
+.marquee-track { animation: marquee-scroll-x 30s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.illo-pulse { transform-box: fill-box; transform-origin: 50%; animation: illo-pulse 2.4s ease-in-out infinite; }
+.chart-breathe { animation: chart-breathe 2.4s ease-in-out infinite; }
+.btn-shimmer { position: relative; overflow: hidden; }
+.btn-shimmer::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+  animation: shimmer 3s infinite;
+}
+.draw-line { stroke-dasharray: 400; animation: draw-line 2.2s ease-out forwards; }
+.reveal { opacity: 0; }
+.reveal.in { animation: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track, .illo-pulse, .chart-breathe, .btn-shimmer::after, .draw-line { animation: none; }
+  .draw-line { stroke-dashoffset: 0; }
+  .reveal { opacity: 1; }
+  .reveal.in { animation: none; }
+}
+@keyframes hb-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-84px); }
+}
+.hb-drift { animation: hb-drift 6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .hb-drift { animation: none; } }
+@keyframes logo-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.logo-blink { animation: logo-blink 1.2s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .logo-blink { animation: none; } }
