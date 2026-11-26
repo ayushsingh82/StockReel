@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Stock Reels
 
-## Getting Started
+A vertical swipe feed of tokenized-stock moments, driven by what Farcaster is talking about. One tap buys $1 of the stock on Base.
 
-First, run the development server:
+Built for **Base Stocks Maxxing** (Meme and Community Economies track). Submission deadline: **Dec 5, 2026 (UTC)**.
+
+> Status: early scaffold. The idea is a first draft and will be refined. See `plan.md` for the build plan and `architecture.md` for the design.
+
+## The idea
+
+People already talk about stocks all day on Farcaster and X. Today, acting on that chatter means leaving the feed, opening a brokerage, and waiting for market hours. Stock Reels closes that gap:
+
+- **Trendr layer (the feed's brain):** reads casts, finds the tickers and topics people are talking about, and ranks them by how hot they are right now.
+- **Reels layer (the interface):** shows each trending stock as a full-screen vertical card. It has the ticker, price, a small price chart and the cast that made it trend. Swipe for the next one.
+- **One-tap buy:** tap **Buy $1** on a card and the app swaps USDC for Coinbase's tokenized version of that stock on Base. One wallet confirmation.
+
+Tagline: *doom scrolling, turned into stock trading, 24/7, on Base.*
+
+## Why it fits the hackathon
+
+- Tokenized stocks trade 24/7 on Base, so a feed that never sleeps makes sense.
+- Social chatter is the "community" half of the Meme and Community track.
+- A $1 buy keeps risk and compliance exposure low (no leverage, no shorting).
+- Every trade carries a Base Builder Code, so onchain activity is attributed to the app.
+
+## Demo flow (about 60s)
+
+1. Show a Farcaster feed with people posting about a stock.
+2. Open Stock Reels as a Farcaster mini app.
+3. Swipe 3-4 cards (ticker, price, the post that made it trend).
+4. Tap **Buy $1**, confirm, and show a real Base transaction.
+5. Show the transaction on Basescan and the token in the wallet.
+6. Close with the one-line pitch, the link and the @buildonbase tag.
+
+## Important constraints (from the docs)
+
+- Coinbase tokenized stocks are only available to persons in eligible jurisdictions **outside the U.S.** The app must show this clearly and not pretend otherwise.
+- The Tokenized Stocks API is **read-only reference data**. It has no trading endpoint, so buys go through an onchain swap route that we still have to choose and verify (see `architecture.md`).
+- Tokens must be identified by **contract address**, not ticker. One token is not always one share (the multiplier changes on dividends and splits).
+- Base retired MiniKit and its own mini apps. We target the **Farcaster Mini App** spec (miniapps.farcaster.xyz) instead.
+- Chainlink prices are 24/5 and hold their last value on weekends, so the UI must show how fresh a price is.
+
+## Tech stack
+
+- Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS
+- `@farcaster/miniapp-sdk` for the mini app host (wallet, haptics, share)
+- `wagmi` + `viem` on Base, with `ox` for Builder Code attribution
+- Coinbase Tokenized Stocks API for the token list, plus Chainlink feeds for prices
+- A Farcaster data source (Neynar or similar) for casts
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. Mini app testing needs a public HTTPS URL (for example a tunnel or a Vercel preview) and a signed `/.well-known/farcaster.json`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Repo layout
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | What it is |
+|---|---|
+| `README.md` | This file |
+| `plan.md` | Day-by-day build plan to Dec 5 |
+| `architecture.md` | System design, data flow, risks and open questions |
+| `docs-ref/` | Pulled copies of the Farcaster and Base docs we rely on (reference only) |
+| `STATUS.md` | What is done and what is left |
+| `src/app/page.tsx` | Project website (landing page) at `/` |
+| `src/app/feed/` | The mini app (swipe feed) at `/feed` |
+| `src/app/` | The rest of the Next.js app (API routes, manifest) |
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> Note: `AGENTS.md` (generated by Next.js) says this Next.js version has breaking changes. Read `node_modules/next/dist/docs/` before writing app code.
