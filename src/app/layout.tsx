@@ -39,7 +39,7 @@ const miniAppEmbed = {
 
 export const metadata: Metadata = {
   title: "Stock Reels",
-  description: "Swipe a feed of trending tokenized stocks. Pick an amount and buy in one tap.",
+  description: "Your feed is your basket. Scroll Farcaster and X, and buy the stocks people are talking about in one tap.",
   other: { "fc:miniapp": JSON.stringify(miniAppEmbed) },
 };
 
@@ -47,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} ${doto.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
