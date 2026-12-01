@@ -117,7 +117,7 @@ export function Footer() {
             at your own risk.
           </p>
           <p className="flex items-center gap-2">
-            <Logo size={14} /> Stock Reels · Built on Base
+            <Logo size={18} /> Stock Reels · Built on Base
           </p>
         </div>
       </div>
