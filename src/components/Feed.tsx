@@ -220,7 +220,8 @@ export function Feed({
           >
             <PixelBackground dark />
             <header className="flex items-center justify-between font-pixel text-sm font-bold text-white/60">
-              <Link href="/" className="flex items-center gap-2 hover:text-white"><Logo size={20} />Stock Reels</Link>
+              <Link href="/" className="flex items-center gap-2 hover:text-white"><Logo size={28} />Stock Reels</Link>
+              <Link href="/desk" className="hover:text-white">Desk →</Link>
               <span className="flex items-center gap-1.5">
                 <span
                   className={`h-2 w-2 rounded-full ${marketOpen ? "bg-emerald-400" : "bg-amber-400"}`}
