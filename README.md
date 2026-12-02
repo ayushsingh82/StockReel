@@ -1,73 +1,141 @@
+<div align="center">
+
+<img src="src/app/icon.svg" alt="Stock Reels logo" width="96" height="96" />
+
 # Stock Reels
 
-A vertical swipe feed of tokenized-stock moments, driven by what Farcaster is talking about. One tap buys $1 of the stock on Base.
+**Your feed is your basket.**
 
-Built for **Base Stocks Maxxing** (Meme and Community Economies track). Submission deadline: **Dec 5, 2026 (UTC)**.
+Scroll Farcaster and X. Every stock people mention fills a basket of tokenized stocks on Base.
+Copy any account's basket, buy it in one confirmation, and share yours.
 
-> Status: early scaffold. The idea is a first draft and will be refined. See `plan.md` for the build plan and `architecture.md` for the design.
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
+![Base](https://img.shields.io/badge/Base-mainnet-0000ff)
+![Farcaster Mini App](https://img.shields.io/badge/Farcaster-Mini%20App-8a63d2)
 
-## The idea
+</div>
 
-People already talk about stocks all day on Farcaster and X. Today, acting on that chatter means leaving the feed, opening a brokerage, and waiting for market hours. Stock Reels closes that gap:
+> **Status:** hackathon build for **Base Stocks Maxxing** (Meme and Community Economies track, with an Agentic Stock Finance extension). Submission deadline **Dec 5, 2026 (UTC)**. See [What is tested](#what-is-tested) before relying on anything here.
 
-- **Trendr layer (the feed's brain):** reads casts, finds the tickers and topics people are talking about, and ranks them by how hot they are right now.
-- **Reels layer (the interface):** shows each trending stock as a full-screen vertical card. It has the ticker, price, a small price chart and the cast that made it trend. Swipe for the next one.
-- **One-tap buy:** tap **Buy $1** on a card and the app swaps USDC for Coinbase's tokenized version of that stock on Base. One wallet confirmation.
+## What it does
 
-Tagline: *doom scrolling, turned into stock trading, 24/7, on Base.*
+People talk about stocks all day on Farcaster and X, but acting on that chatter means leaving the feed, opening a brokerage and waiting for market hours. Stock Reels closes that gap on Base, 24/7:
 
-## Why it fits the hackathon
+| Surface | Route | What you get |
+|---|---|---|
+| **Desk** | `/desk` | Farcaster and X posts side by side. Every `$TICKER` shows a live price and 24h move. Stocks you read fill a basket on the right. |
+| **Copy basket** | `/desk` | One tap rebuilds your basket from the stocks an account posted about in the last 7 days, weighted by mentions. |
+| **Basket buy** | `/desk`, `/basket` | One wallet prompt: USDC approvals and every swap batched into one request. |
+| **Shared baskets** | `/basket?t=NVDA:5,TSLA:3` | A link that opens as a Farcaster mini app with the basket pre-filled, with a generated preview image. |
+| **Reels** | `/feed` | The original full-screen swipe feed of trending tokenized stocks, with a one-tap buy. |
+| **Website** | `/` | The project landing page. |
 
-- Tokenized stocks trade 24/7 on Base, so a feed that never sleeps makes sense.
-- Social chatter is the "community" half of the Meme and Community track.
-- A $1 buy keeps risk and compliance exposure low (no leverage, no shorting).
-- Every trade carries a Base Builder Code, so onchain activity is attributed to the app.
+### Design principles
 
-## Demo flow (about 60s)
+- **Non-custodial.** Baskets are bought from your own wallet. Every buy needs your confirmation.
+- **Exact approvals.** We approve exactly what a basket spends, never an unlimited allowance. A safety cap applies to every buy.
+- **Honest data.** DEX prices with a Chainlink reference and its age where a feed exists. Market closed? The UI says so.
+- **Read-only social.** Public posts only. Nothing is posted for you and no login is stored.
+- **Attributed.** Swaps carry a Base Builder Code (ERC-8021).
+- **Clear labelling.** `/desk` shows sample posts, clearly marked, when no social API keys are set.
 
-1. Show a Farcaster feed with people posting about a stock.
-2. Open Stock Reels as a Farcaster mini app.
-3. Swipe 3-4 cards (ticker, price, the post that made it trend).
-4. Tap **Buy $1**, confirm, and show a real Base transaction.
-5. Show the transaction on Basescan and the token in the wallet.
-6. Close with the one-line pitch, the link and the @buildonbase tag.
+## How it works
 
-## Important constraints (from the docs)
+```
+ Farcaster (Neynar)  ┐
+                     ├─►  /api/desk  ──►  posts + $TICKER matches ─┐
+ X API v2            ┘                                             │
+                                                                   ▼
+ Coinbase Tokenized Stocks API ─► token list ─┐            Desk UI (basket weights
+ GeckoTerminal DEX markets ─────► prices ─────┼─► quotes ──► from posts you read)
+ Chainlink / Coinbase NAV ──────► reference ──┘                    │
+                                                                   ▼
+                                       /api/swap (Velora) ─► approve + swaps ─► wallet_sendCalls
+                                                                   │
+                                                          Builder Code suffix on every swap
+```
 
-- Coinbase tokenized stocks are only available to persons in eligible jurisdictions **outside the U.S.** The app must show this clearly and not pretend otherwise.
-- The Tokenized Stocks API is **read-only reference data**. It has no trading endpoint, so buys go through an onchain swap route that we still have to choose and verify (see `architecture.md`).
-- Tokens must be identified by **contract address**, not ticker. One token is not always one share (the multiplier changes on dividends and splits).
-- Base retired MiniKit and its own mini apps. We target the **Farcaster Mini App** spec (miniapps.farcaster.xyz) instead.
-- Chainlink prices are 24/5 and hold their last value on weekends, so the UI must show how fresh a price is.
+1. `/api/desk` pulls posts, extracts `$TICKER` cashtags and keeps only tickers that map to a buyable token.
+2. Quotes come from DEX markets, ranked by activity, with liquidity and volume filters.
+3. Posts you scroll past add weight to their tickers. `allocate()` turns weights into dollar legs (minimum $0.50 per stock, up to 6 stocks, cents add up exactly).
+4. `/api/swap` builds fresh Velora calldata per leg. The client sends one `wallet_sendCalls` batch (approvals first, then swaps) and falls back to one transaction at a time for wallets without batching. Calls run in order and are not atomic.
 
 ## Tech stack
 
-- Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS
-- `@farcaster/miniapp-sdk` for the mini app host (wallet, haptics, share)
-- `wagmi` + `viem` on Base, with `ox` for Builder Code attribution
-- Coinbase Tokenized Stocks API for the token list, plus Chainlink feeds for prices
-- A Farcaster data source (Neynar or similar) for casts
+- **App:** Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4
+- **Wallet and chain:** `@farcaster/miniapp-sdk`, `wagmi` v2, `viem`, `ox` (ERC-8021 attribution), Base mainnet
+- **Data:** Coinbase Tokenized Stocks API, GeckoTerminal, Chainlink, Neynar (Farcaster), X API v2
+- **Execution:** Velora (ParaSwap) aggregator
 
 ## Getting started
 
 ```bash
 npm install
+cp .env.example .env.local   # then fill in the keys you have
 npm run dev
 ```
 
-Open http://localhost:3000. Mini app testing needs a public HTTPS URL (for example a tunnel or a Vercel preview) and a signed `/.well-known/farcaster.json`.
+Open <http://localhost:3000>. The Desk works without keys (it shows labelled sample posts). Mini app testing needs a public HTTPS URL, such as a tunnel or a Vercel preview, and a signed `/.well-known/farcaster.json`.
 
-## Repo layout
+> `AGENTS.md` (generated by Next.js) says this Next.js version has breaking changes. Read `node_modules/next/dist/docs/` before changing app code.
+
+### Environment variables
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_APP_URL` | for deploys | Public origin, used for mini app embeds, share links and previews |
+| `NEYNAR_API_KEY` | for live Farcaster posts | Cast search, feeds, username lookup (server-side only) |
+| `X_BEARER_TOKEN` | for live X posts | X API v2 read access (a paid X plan is needed; server-side only) |
+| `NEXT_PUBLIC_BUILDER_CODE` | optional | Base Builder Code appended to every swap |
+| `NEXT_PUBLIC_MAX_BUY_USD` | optional | Safety cap per buy and per basket (default 25) |
+| `FARCASTER_ACCOUNT_ASSOCIATION` | for the mini app | Signed manifest account association |
+
+### Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint |
+
+## Project layout
 
 | Path | What it is |
 |---|---|
-| `README.md` | This file |
-| `plan.md` | Day-by-day build plan to Dec 5 |
-| `architecture.md` | System design, data flow, risks and open questions |
+| `src/app/page.tsx` | Landing page (`/`) |
+| `src/app/desk/` | The Desk (`/desk`) |
+| `src/app/basket/` | Shared basket page (`/basket`) |
+| `src/app/feed/` | Swipe feed (`/feed`) |
+| `src/app/api/` | `desk`, `caller`, `og`, `quote`, `swap`, `stocks`, `trending`, `sparkline` |
+| `src/components/landing/` | Landing page sections |
+| `src/components/` | `Desk`, `BasketBuy`, `BuyButton`, `Feed`, `Logo`, `Brands`, `ShareButtons` and more |
+| `src/lib/` | `social` (Farcaster and X), `quotes`, `basket`, `market`, `stocks`, `velora`, `chainlink`, `attribution` |
+| `plan.md`, `architecture.md`, `phase0-findings.md`, `STATUS.md` | Build plan, design and risks, research, and current status |
 | `docs-ref/` | Pulled copies of the Farcaster and Base docs we rely on (reference only) |
-| `STATUS.md` | What is done and what is left |
-| `src/app/page.tsx` | Project website (landing page) at `/` |
-| `src/app/feed/` | The mini app (swipe feed) at `/feed` |
-| `src/app/` | The rest of the Next.js app (API routes, manifest) |
 
-> Note: `AGENTS.md` (generated by Next.js) says this Next.js version has breaking changes. Read `node_modules/next/dist/docs/` before writing app code.
+## What is tested
+
+Honest status, so nobody is surprised:
+
+- **Checked:** type check, lint and production build pass. The landing page, Desk (with sample posts) and `/basket` render at desktop width, and the Desk at a 500px width.
+- **Not yet tested:** live Farcaster and X calls (no keys yet), Copy basket with real accounts, a real basket buy with a funded wallet, behaviour inside a Farcaster client, and a phone-width pass on the landing page.
+- **Earlier checks:** a $1 USDC to stock swap was simulated on Base during research. See `phase0-findings.md`.
+
+See `STATUS.md` for the full list.
+
+## Important constraints
+
+- Coinbase tokenized stocks are only available to persons in eligible jurisdictions **outside the U.S.** The app shows this and asks you to confirm before every buy.
+- The Tokenized Stocks API is read-only reference data. Buys go through an onchain swap route (Velora), not a trading endpoint.
+- Tokens are identified by **contract address**, never by ticker. One token is not always one share (the multiplier changes on dividends and splits).
+- Chainlink prices hold their last value when the US market is closed, so the UI shows how fresh a price is.
+- Base retired MiniKit; we target the **Farcaster Mini App** spec.
+
+## Disclaimer
+
+Stock Reels is an experimental project. It is not financial, investment, legal or tax advice, and not an offer or solicitation to buy any security. Prices can move fast, thin markets can have wide spreads, and you can lose what you put in. Use at your own risk, and only where it is legal for you.
+
+The Farcaster and X marks name integrations only and do not imply endorsement.

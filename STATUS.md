@@ -1,10 +1,25 @@
 # Stock Reels: status
 
-Last updated: Nov 23, 2026. Deadline: **Dec 5, 2026 (UTC)**. Aim to submit by Dec 4.
+Last updated: Nov 29, 2026. Deadline: **Dec 5, 2026 (UTC)**. Aim to submit by Dec 4.
 
 Legend: done = built and checked as far as noted. Anything marked **untested** has not been run end to end.
 
 ## Done
+
+**Landing redesign (Dec 1)**
+- New `/` in the style of a sky-gradient glass fintech landing (reference: a public MIT-licensed repo, cloned for reading only; no code, images or branding copied): floating pill nav, Base-blue sky hero with glass token coins and a drifting tile carousel, scroll-coloured statement, bento "Why it holds", four-step walkthrough, "Under the hood" cards, FAQ, gradient finale and footer.
+- Logo: fixed "Signal Eyes" mark (dark reel face with two eyes and a mouth of three rising bars, on the blue tile) in `src/components/Logo.tsx`, `src/app/icon.svg` and `public/icon.png`. Official Farcaster and X marks in `src/components/Brands.tsx`, used on the landing and the Desk.
+- Code: `src/components/landing/*` and `src/app/page.tsx`; old landing is in git history. Pure CSS and small client components, no new dependencies.
+- Checked: type check, lint, desktop screenshots of every section. Not checked: phone width (headless Chrome minimum ~500px).
+
+**Desk (Nov 29): "Your feed is your basket"**
+- `/desk`: Farcaster (Neynar) and X (API v2) posts on the left; basket and prices on the right (bottom sheet on phones).
+- `$TICKER` chips with live price; the basket fills from posts you read; **Copy basket** rebuilds it from one account's last 7 days.
+- One-confirmation basket buy (approvals + swaps batched), Builder Code on every swap.
+- Shareable `/basket?t=NVDA:5,TSLA:3` mini-app links with a generated preview image (`/api/og`).
+- `/desk?demo=1` shows clearly labelled sample posts (design review, thin-chatter demos).
+- Checked: type check, lint, build, screenshots at desktop width. **Untested**: real Neynar and X calls (no keys), a real basket buy, Copy basket with real data, phone-width layout (headless Chrome has a ~500px minimum).
+- Not built: "since they posted" receipts, X login (X is handles + cashtag search only).
 
 **Research (Phase 0)** (details in `phase0-findings.md`)
 - Buy route found: USDC pairs on Aerodrome and others, quoted and built through the Velora API. Simulated on Base: a $1 swap works, and the Builder Code suffix does not change the result.
