@@ -34,7 +34,7 @@ export function Nav() {
       >
         <Link href="/" className={`flex items-center gap-2.5 transition-colors duration-500 ${stuck ? "text-[#17171a]" : "text-white"}`}>
           <Logo size={36} />
-          <span className="font-pixel text-xl font-black uppercase tracking-wider">Stock Reels</span>
+          <span className="text-xl font-semibold tracking-tight">Stock Reels</span>
         </Link>
         <nav className="hidden items-center gap-1 md:flex">
           {LINKS.map(([label, href]) => (

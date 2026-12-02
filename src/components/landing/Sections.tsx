@@ -37,7 +37,7 @@ function CopyDiagram({ ticks }: { ticks: Tick[] }) {
           <li key={i} className="flex items-center gap-2 rounded-xl bg-white/90 px-2.5 py-1.5 text-[#17171a]">
             {/* eslint-disable-next-line @next/next/no-img-element -- small token icon */}
             {ticks[i]?.icon ? <img src={ticks[i].icon!} alt="" className="h-6 w-6 rounded-md" /> : <span className="h-6 w-6 rounded-md bg-[#eef1ff]" />}
-            <span className="flex-1 font-pixel text-sm font-bold">{ticks[i]?.t}</span>
+            <span className="flex-1 text-sm font-bold">{ticks[i]?.t}</span>
             <span className="text-xs font-semibold text-[#55544f]">{w}</span>
           </li>
         ))}
@@ -226,7 +226,7 @@ function Visual({ n, ticks }: { n: number; ticks: Tick[] }) {
       <div className={card}>
         <div className="flex items-center gap-2 text-xs text-[#8e8d88]"><span className="grid h-7 w-7 place-items-center rounded-full bg-black text-white"><XMark className="h-3.5 w-3.5" /></span>@macro · 4m</div>
         <p className="mt-3 text-[15px]">Watching <b className="text-[#0000FF]">$NVDA</b> into the open.</p>
-        <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#e4e2dd] px-3 py-1.5 text-sm"><b className="font-pixel">NVDA</b><span className="text-[#55544f]">live price</span><span className="text-emerald-600">▲</span><span className="text-[#8e8d88]">+ basket</span></div>
+        <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#e4e2dd] px-3 py-1.5 text-sm"><b>NVDA</b><span className="text-[#55544f]">live price</span><span className="text-emerald-600">▲</span><span className="text-[#8e8d88]">+ basket</span></div>
       </div>
     );
   if (n === 1)
@@ -234,7 +234,7 @@ function Visual({ n, ticks }: { n: number; ticks: Tick[] }) {
       <div className={card}>
         <p className="text-3xl font-semibold tracking-tight">$5.00 <span className="text-sm font-normal text-[#8e8d88]">across 3 stocks</span></p>
         <div className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-[#eee]"><span className="w-[34%] bg-[#5b6bff]" /><span className="w-[33%] bg-[#34d399]" /><span className="w-[33%] bg-[#f5b942]" /></div>
-        <ul className="mt-4 space-y-2">{[0, 1, 2].map((i) => <li key={i} className="flex items-center gap-3 rounded-xl border border-[#eee] p-2.5">{icon(i)}<span className="flex-1 font-pixel text-base font-bold">{ticks[i]?.t}</span><span className="text-sm">$1.66</span></li>)}</ul>
+        <ul className="mt-4 space-y-2">{[0, 1, 2].map((i) => <li key={i} className="flex items-center gap-3 rounded-xl border border-[#eee] p-2.5">{icon(i)}<span className="flex-1 text-base font-bold">{ticks[i]?.t}</span><span className="text-sm">$1.66</span></li>)}</ul>
       </div>
     );
   if (n === 2)
@@ -482,7 +482,7 @@ export function Finale() {
       <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-4 pb-12 text-white md:px-8 xl:px-0">
         <div className="flex flex-col justify-between gap-10 md:flex-row">
           <div className="flex flex-col gap-3">
-            <span className="flex items-center gap-2.5"><Logo size={36} /><span className="font-pixel text-xl font-black uppercase tracking-wider">Stock Reels</span></span>
+            <span className="flex items-center gap-2.5"><Logo size={36} /><span className="text-xl font-semibold tracking-tight">Stock Reels</span></span>
             <p className="text-sm text-white/85">Your feed is your basket.</p>
           </div>
           <nav aria-label="Footer" className="flex gap-12 md:gap-16">

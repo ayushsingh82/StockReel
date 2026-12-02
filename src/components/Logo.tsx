@@ -25,7 +25,7 @@ export function Wordmark() {
   return (
     <span className="flex items-center gap-2.5">
       <Logo />
-      <span className="font-pixel text-xl font-black uppercase tracking-wider">
+      <span className="text-xl font-semibold tracking-tight">
         Stock Reels
       </span>
     </span>

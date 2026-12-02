@@ -8,7 +8,7 @@ export function Navbar() {
         <Link href="/" className="flex items-center py-3.5">
           <Wordmark />
         </Link>
-        <nav className="flex items-stretch font-pixel text-sm font-bold uppercase tracking-wider">
+        <nav className="flex items-stretch text-sm font-bold uppercase tracking-wider">
           {[
             ["How it works", "#how"],
             ["Features", "#features"],
@@ -86,7 +86,7 @@ export function Footer() {
             key={c.title}
             className="border-t border-[#DDE3E9] py-8 md:border-t-0 md:border-r md:px-6 last:md:border-r-0"
           >
-            <p className="font-pixel text-sm font-bold uppercase tracking-[0.18em] text-[#0000FF]">
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#0000FF]">
               {c.title}
             </p>
             <ul className="mt-4 space-y-2.5 text-sm">

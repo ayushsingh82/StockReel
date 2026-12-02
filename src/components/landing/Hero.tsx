@@ -25,7 +25,7 @@ function Coin({ tick, size, blur }: { tick: Tick; size: number; blur?: boolean }
         // eslint-disable-next-line @next/next/no-img-element -- token icon
         <img src={tick.icon} alt="" draggable={false} className="rounded-full object-cover" style={{ width: size * 0.62, height: size * 0.62 }} />
       ) : (
-        <span className="font-pixel font-black text-white" style={{ fontSize: size * 0.3 }}>{tick.t}</span>
+        <span className="font-black text-white" style={{ fontSize: size * 0.3 }}>{tick.t}</span>
       )}
     </div>
   );
@@ -72,7 +72,7 @@ function TileRow({ ticks }: { ticks: Tick[] }) {
       <Tile>
         <div className="flex items-center gap-3">
           <Ico src={ic(0)} className="h-10 w-10" />
-          <div><p className="font-pixel text-xl font-black leading-none">NVDA</p><p className="mt-1 text-xs text-[#8e8d88]">24h move shown live</p></div>
+          <div><p className="text-xl font-black leading-none">NVDA</p><p className="mt-1 text-xs text-[#8e8d88]">24h move shown live</p></div>
         </div>
         <svg viewBox="0 0 240 50" className="h-10 w-full"><polyline points="0,40 30,34 60,38 90,22 120,28 150,14 180,20 210,8 240,12" fill="none" stroke="#0000FF" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
         <span className="text-xs text-[#8e8d88]">DEX price · Chainlink reference</span>
