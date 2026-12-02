@@ -205,7 +205,7 @@ export function Desk() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link href="/" className="flex items-center gap-2.5">
               <Logo size={36} />
-              <span className="font-pixel text-xl font-black uppercase tracking-wider">Stock Reels</span>
+              <span className="text-xl font-semibold tracking-tight">Stock Reels</span>
               <span className="rounded-full bg-[#eef1ff] px-2.5 py-0.5 text-xs font-semibold text-[#0000ff]">Desk</span>
             </Link>
             <span className="flex items-center gap-4 text-sm font-medium text-[#55544f]">

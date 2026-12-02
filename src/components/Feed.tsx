@@ -62,7 +62,7 @@ function Sparkline({ pool }: { pool: string }) {
   }, [pool]);
 
   return (
-    <div ref={ref} className="h-14 w-60">
+    <div ref={ref} className="h-10 w-60">
       {data ? <SparklineSvg data={data} /> : null}
     </div>
   );
@@ -84,7 +84,7 @@ function SparklineSvg({ data }: { data: number[] }) {
   return (
     <svg
       viewBox={`0 0 ${w} ${h}`}
-      className="h-14 w-60"
+      className="h-10 w-60"
       role="img"
       aria-label="Price over the last 24 hours"
     >
@@ -215,29 +215,31 @@ export function Feed({
         return (
           <section
             key={s.address}
-            className="relative flex h-dvh snap-start flex-col justify-between overflow-hidden p-6"
+            className="relative flex h-dvh snap-start flex-col justify-between gap-2 overflow-hidden px-6 py-4"
             {...swipeHandlers(s.address)}
           >
             <PixelBackground dark />
             <header className="flex items-center justify-between font-pixel text-sm font-bold text-white/60">
-              <Link href="/" className="flex items-center gap-2 hover:text-white"><Logo size={28} />Stock Reels</Link>
-              <Link href="/desk" className="hover:text-white">Desk →</Link>
-              <span className="flex items-center gap-1.5">
-                <span
-                  className={`h-2 w-2 rounded-full ${marketOpen ? "bg-emerald-400" : "bg-amber-400"}`}
-                />
-                {marketOpen ? "US market open" : "US market closed, DEX price"}
+              <Link href="/" className="flex items-center gap-2.5 font-sans text-xl font-semibold tracking-tight text-white/80 hover:text-white"><Logo size={34} />Stock Reels</Link>
+              <span className="flex flex-col items-end gap-1">
+                <span className="flex items-center gap-1.5">
+                  <span
+                    className={`h-2 w-2 rounded-full ${marketOpen ? "bg-emerald-400" : "bg-amber-400"}`}
+                  />
+                  {marketOpen ? "US market open" : "US market closed, DEX price"}
+                </span>
+                <Link href="/desk" className="hover:text-white">Desk →</Link>
               </span>
             </header>
 
-            <div className="flex flex-col items-center gap-4 text-center">
+            <div className="flex min-h-0 flex-col items-center gap-1.5 text-center">
               {s.iconUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={s.iconUrl} alt="" className="h-20 w-20 rounded-2xl ring-2 ring-white/10" />
+                <img src={s.iconUrl} alt="" className="h-14 w-14 rounded-2xl ring-2 ring-white/10" />
               ) : null}
-              <h1 className="font-pixel text-6xl font-black tracking-wide">{s.symbol}</h1>
+              <h1 className="font-pixel text-5xl font-black leading-none tracking-wide">{s.symbol}</h1>
               <p className="text-white/60">{s.name}</p>
-              <p className="text-4xl font-medium tracking-[-0.7px]">{usd(s.priceUsd)}</p>
+              <p className="text-3xl font-medium tracking-[-0.7px]">{usd(s.priceUsd)}</p>
               {change != null ? (
                 <p className={up ? "text-emerald-400" : "text-rose-400"}>
                   {up ? "▲" : "▼"} {Math.abs(change).toFixed(2)}% (24h)
@@ -245,7 +247,7 @@ export function Feed({
               ) : (
                 <p className="text-white/40">24h change unavailable</p>
               )}
-              {s.topPool ? <Sparkline pool={s.topPool} /> : <div className="h-14" />}
+              {s.topPool ? <Sparkline pool={s.topPool} /> : <div className="h-10" />}
               <p className="text-sm text-white/50">
                 {compact(s.volume24hUsd)} volume · {compact(s.liquidityUsd)}{" "}
                 liquidity
@@ -254,7 +256,7 @@ export function Feed({
               <CastCard stock={s} />
             </div>
 
-            <footer className="flex flex-col items-center gap-2">
+            <footer className="flex flex-col items-center gap-1.5">
               <BuyButton address={s.address} symbol={s.symbol} />
               <ShareButtons
                 className="w-full max-w-xs"
