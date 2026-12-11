@@ -1,8 +1,8 @@
 import { Attribution } from "ox/erc8021";
 
-// Base Builder Code (register at dashboard.base.org). Without a code the app
-// still works; trades just aren't attributed.
-const code = process.env.NEXT_PUBLIC_BUILDER_CODE;
+// Stock Reels' Base Builder Code (dashboard.base.org). It is public: it ends up
+// in the calldata of every buy. The env var overrides it for another deployment.
+const code = process.env.NEXT_PUBLIC_BUILDER_CODE || "bc_9n83ncxy";
 
 export const DATA_SUFFIX: `0x${string}` | undefined = code
   ? Attribution.toDataSuffix({ codes: [code] })

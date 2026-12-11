@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { LaunchHelper } from "@/components/LaunchHelper";
 import { Logo } from "@/components/Logo";
 import { Page } from "@/components/Page";
 import { YourCommunities } from "@/components/YourCommunities";
@@ -135,6 +136,12 @@ const HOW = [
   ["It shows up in the feed", "The community sits on that stock's card, one tap from the coin on Feel."],
 ] as const;
 
+async function Launch() {
+  await connection();
+  const stocks = await getTokenizedStocks().catch(() => []);
+  return stocks.length > 0 ? <LaunchHelper stocks={stocks.map((s) => s.symbol)} /> : null;
+}
+
 export default function CommunityPage() {
   return (
     <Page active="/community" title="Community" lead="The people behind each stock, powered by Feel.cash.">
@@ -152,7 +159,9 @@ export default function CommunityPage() {
           Coins launched on Feel.cash and paired with tokenized stocks, gathered next to the stock people are already talking about.
         </p>
         <div className="mt-5 flex flex-wrap gap-3 text-sm font-semibold">
-          <a href="https://feel.cash/launchpad" target="_blank" rel="noreferrer" className="rounded-full bg-white px-5 py-2.5 text-[#0000ff]">Launch a stock coin on Feel ↗</a>
+          <Suspense fallback={<span className="rounded-full bg-white/60 px-5 py-2.5 text-[#0000ff]">Start a stock coin</span>}>
+            <Launch />
+          </Suspense>
           <Link href="/feed" className="rounded-full bg-white/15 px-5 py-2.5 ring-1 ring-white/40">See them in the feed</Link>
         </div>
       </section>
