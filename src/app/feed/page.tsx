@@ -21,7 +21,7 @@ export default function Home() {
   return (
     <Suspense
       fallback={
-        <main className="grid h-dvh place-items-center bg-[#0b0b0f] text-white/60">
+        <main className="grid h-dvh place-items-center bg-[#0000ff] text-white">
           Loading stocks…
         </main>
       }

@@ -7,9 +7,9 @@ import type { RankedStock } from "@/lib/market";
 import type { ChainlinkRef } from "@/lib/chainlink";
 import { BuyButton } from "@/components/BuyButton";
 import { FeelCoins } from "@/components/FeelCoins";
+import { AppNav } from "@/components/AppNav";
 import { Logo } from "@/components/Logo";
 import { ShareButtons } from "@/components/ShareButtons";
-import { PixelBackground } from "@/components/PixelBackground";
 
 // Real DEX prices and ranking. Buy shows a live quote; signing the swap
 // comes with the wallet step.
@@ -92,7 +92,7 @@ function SparklineSvg({ data }: { data: number[] }) {
       <polyline
         points={pts}
         fill="none"
-        stroke={up ? "#34d399" : "#fb7185"}
+        stroke={up ? "#059669" : "#f43f5e"}
         strokeWidth="2.5"
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -118,9 +118,9 @@ function CastCard({ stock }: { stock: RankedStock }) {
     <button
       type="button"
       onClick={open}
-      className="mt-2 max-w-xs rounded-xl bg-white/5 p-3 text-left text-sm text-white/80"
+      className="w-full max-w-xs rounded-2xl bg-[#f3f5ff] p-3 text-left text-sm text-[#17171a]"
     >
-      <span className="block text-xs text-white/40" suppressHydrationWarning>
+      <span className="block text-xs text-[#8e8d88]" suppressHydrationWarning>
         @{top.username} · {ago(Date.parse(top.timestamp) / 1000)} · {top.likes} likes
         {stock.chatter && stock.chatter.count24h > 0
           ? ` · ${stock.chatter.count24h} cast${stock.chatter.count24h > 1 ? "s" : ""} today`
@@ -151,17 +151,17 @@ function Reference({
   if (ref) {
     const gap = Math.abs(stock.priceUsd - ref.priceUsd) / ref.priceUsd;
     return (
-      <p className="text-xs text-white/40" suppressHydrationWarning>
+      <p className="text-xs text-[#8e8d88]" suppressHydrationWarning>
         Chainlink {usd(ref.priceUsd)} · {ago(ref.updatedAt)}
         {gap > 0.03 ? (
-          <span className="text-amber-400"> · DEX is {(gap * 100).toFixed(1)}% away</span>
+          <span className="text-amber-600"> · DEX is {(gap * 100).toFixed(1)}% away</span>
         ) : null}
       </p>
     );
   }
   if (stock.navPrice != null) {
     return (
-      <p className="text-xs text-white/40" suppressHydrationWarning>
+      <p className="text-xs text-[#8e8d88]" suppressHydrationWarning>
         Reference NAV {usd(stock.navPrice)}
         {stock.navPriceUpdatedAt
           ? ` · ${ago(Date.parse(stock.navPriceUpdatedAt) / 1000)}`
@@ -209,69 +209,68 @@ export function Feed({
   }
 
   return (
-    <main className="h-dvh snap-y snap-mandatory overflow-y-scroll bg-[#0b0b0f] text-white">
+    <main className="h-dvh snap-y snap-mandatory overflow-y-scroll bg-[#0000ff] text-[#17171a] lg:pl-60">
+      <AppNav active="/feed" mobile={false} />
       {stocks.map((s) => {
         const change = s.change24hPct;
         const up = (change ?? 0) >= 0;
         return (
           <section
             key={s.address}
-            className="relative flex h-dvh snap-start flex-col justify-between gap-2 overflow-hidden px-6 py-4"
+            className="relative isolate flex h-dvh snap-start flex-col gap-3 overflow-y-auto px-4 py-4 md:px-8"
             {...swipeHandlers(s.address)}
           >
-            <PixelBackground dark />
-            <header className="flex items-center justify-between font-pixel text-sm font-bold text-white/60">
-              <Link href="/" className="flex items-center gap-2.5 font-sans text-xl font-semibold tracking-tight text-white/80 hover:text-white"><Logo size={34} />Stock Reels</Link>
-              <span className="flex flex-col items-end gap-1">
-                <span className="flex items-center gap-1.5">
-                  <span
-                    className={`h-2 w-2 rounded-full ${marketOpen ? "bg-emerald-400" : "bg-amber-400"}`}
-                  />
+            {/* Same sky as the landing hero. */}
+            <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#0000ff_0%,#1f4dff_28%,#6f98ff_62%,#cfdcff_100%)]" />
+            <header className="mx-auto flex w-full max-w-[880px] shrink-0 items-center justify-between text-sm font-semibold text-white">
+              <Link href="/" className="flex items-center gap-2.5 text-xl font-semibold tracking-tight lg:invisible"><Logo size={34} />Stock Reels</Link>
+              <span className="flex items-center gap-3">
+                <span className="hidden items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 ring-1 ring-white/30 sm:flex">
+                  <span className={`h-2 w-2 rounded-full ${marketOpen ? "bg-emerald-300" : "bg-amber-300"}`} />
                   {marketOpen ? "US market open" : "US market closed, DEX price"}
                 </span>
-                <Link href="/desk" className="hover:text-white">Desk →</Link>
+                <Link href="/desk" className="rounded-full bg-white px-4 py-2 text-[#0000ff]">Desk →</Link>
               </span>
             </header>
 
-            <div className="flex min-h-0 flex-col items-center gap-1.5 text-center">
-              {s.iconUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={s.iconUrl} alt="" className="h-14 w-14 rounded-2xl ring-2 ring-white/10" />
-              ) : null}
-              <h1 className="font-sans text-5xl font-light leading-none tracking-tight">{s.symbol}</h1>
-              <p className="text-white/60">{s.name}</p>
-              <p className="text-3xl font-medium tracking-[-0.7px]">{usd(s.priceUsd)}</p>
-              {change != null ? (
-                <p className={up ? "text-emerald-400" : "text-rose-400"}>
-                  {up ? "▲" : "▼"} {Math.abs(change).toFixed(2)}% (24h)
+            <div className="mx-auto my-auto grid w-full max-w-sm shrink-0 gap-3 md:max-w-[880px] md:grid-cols-2 md:items-start">
+              <div className="flex flex-col items-center gap-2 rounded-[28px] bg-white/95 p-5 text-center shadow-[0_18px_50px_rgba(0,10,120,0.22)]">
+                {s.iconUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={s.iconUrl} alt="" className="h-14 w-14 rounded-2xl" />
+                ) : null}
+                <h1 className="font-display text-5xl font-extrabold leading-none tracking-[-0.035em] text-[#17171a]">{s.symbol}</h1>
+                <p className="font-accent text-xl italic leading-tight text-[#55544f]">{s.name}</p>
+                <p className="font-display text-4xl font-bold tabular-nums">{usd(s.priceUsd)}</p>
+                {change != null ? (
+                  <p className={`text-sm font-semibold ${up ? "text-emerald-600" : "text-rose-500"}`}>
+                    {up ? "▲" : "▼"} {Math.abs(change).toFixed(2)}% (24h)
+                  </p>
+                ) : (
+                  <p className="text-sm text-[#8e8d88]">24h change unavailable</p>
+                )}
+                {s.topPool ? <Sparkline pool={s.topPool} /> : <div className="h-10" />}
+                <p className="text-sm text-[#55544f]">
+                  {compact(s.volume24hUsd)} volume · {compact(s.liquidityUsd)} liquidity
                 </p>
-              ) : (
-                <p className="text-white/40">24h change unavailable</p>
-              )}
-              {s.topPool ? <Sparkline pool={s.topPool} /> : <div className="h-10" />}
-              <p className="text-sm text-white/50">
-                {compact(s.volume24hUsd)} volume · {compact(s.liquidityUsd)}{" "}
-                liquidity
-              </p>
-              <Reference stock={s} refs={refs} />
-              <CastCard stock={s} />
-              <FeelCoins token={s.address} symbol={s.symbol} />
-            </div>
+                <Reference stock={s} refs={refs} />
+                <CastCard stock={s} />
+                <FeelCoins token={s.address} symbol={s.symbol} />
+              </div>
 
-            <footer className="flex flex-col items-center gap-1.5">
-              <BuyButton address={s.address} symbol={s.symbol} />
-              <ShareButtons
-                className="w-full max-w-xs"
-                text={`${s.symbol} is moving: ${usd(s.priceUsd)}${change != null ? ` (${change >= 0 ? "+" : ""}${change.toFixed(1)}% 24h)` : ""} on Stock Reels`}
-              />
-              <p className="font-pixel text-sm font-bold uppercase tracking-wider text-white/50">
-                Swipe right to buy →
-              </p>
-              <p className="text-[11px] text-white/40">
-                Coinbase tokenized stocks are for eligible users outside the
-                U.S. Not financial advice.
-              </p>
-            </footer>
+              <div className="flex flex-col items-center gap-3 rounded-[28px] bg-white/95 p-5 shadow-[0_18px_50px_rgba(0,10,120,0.22)]">
+                <BuyButton address={s.address} symbol={s.symbol} />
+                <ShareButtons
+                  tone="light"
+                  className="w-full max-w-xs"
+                  text={`${s.symbol} is moving: ${usd(s.priceUsd)}${change != null ? ` (${change >= 0 ? "+" : ""}${change.toFixed(1)}% 24h)` : ""} on Stock Reels`}
+                />
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0000ff]">Swipe right to buy →</p>
+                <p className="text-center text-[11px] text-[#8e8d88]">
+                  Coinbase tokenized stocks are for eligible users outside the U.S. Not financial advice.
+                </p>
+              </div>
+            </div>
           </section>
         );
       })}

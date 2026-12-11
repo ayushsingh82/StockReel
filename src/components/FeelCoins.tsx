@@ -47,7 +47,7 @@ export function FeelCoins({ token, symbol }: { token: string; symbol: string }) 
     <div ref={ref} className="min-h-px w-full max-w-xs">
       {coins.length > 0 ? (
         <>
-          <p className="text-[11px] text-white/40">
+          <p className="text-[11px] text-[#8e8d88]">
             Community coins paired with {symbol} on Feel.cash. User-made, not stock.
           </p>
           <ul className="mt-1 flex flex-wrap justify-center gap-1.5">
@@ -56,7 +56,7 @@ export function FeelCoins({ token, symbol }: { token: string; symbol: string }) 
                 <button
                   type="button"
                   onClick={() => open(c.url)}
-                  className="rounded-full bg-white/10 px-3 py-1 text-xs text-white/80 hover:bg-white/20"
+                  className="rounded-full bg-[#eef1ff] px-3 py-1 text-xs font-semibold text-[#0000ff] hover:bg-[#dfe5ff]"
                 >
                   {c.symbol} · {compact(c.holders)} holders ↗
                 </button>
