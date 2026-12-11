@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { RankedStock } from "@/lib/market";
 import type { ChainlinkRef } from "@/lib/chainlink";
 import { BuyButton } from "@/components/BuyButton";
+import { FeelCoins } from "@/components/FeelCoins";
 import { Logo } from "@/components/Logo";
 import { ShareButtons } from "@/components/ShareButtons";
 import { PixelBackground } from "@/components/PixelBackground";
@@ -254,6 +255,7 @@ export function Feed({
               </p>
               <Reference stock={s} refs={refs} />
               <CastCard stock={s} />
+              <FeelCoins token={s.address} symbol={s.symbol} />
             </div>
 
             <footer className="flex flex-col items-center gap-1.5">
