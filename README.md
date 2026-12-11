@@ -17,7 +17,40 @@ Copy any account's basket, buy it in one confirmation, and share yours.
 
 </div>
 
-> **Status:** hackathon build for **[Base Stocks Maxxing](https://www.base.org/stocksmaxxing)** (Meme and Community Economies track, with [Feel.cash](https://feel.cash) as the launch partner). Submission deadline **Dec 12, 2026, 11:59 PM UTC**. See [What is tested](#what-is-tested) before relying on anything here.
+## Overview
+
+**[Live app](https://stock-reel.vercel.app)** · **[Landing page walkthrough](https://cap.so/s/1gg3par7t4em990)** · **[Test contracts](#testnet-deployment)** · **[Feel.cash integration](#feelcash-integration)**
+
+Stock ideas now start in the feed: someone posts a ticker, others pile in, and by the time you have opened a brokerage the moment has passed. Tokenized stocks trade on Base around the clock, but finding them, checking a price and buying more than one still takes several steps.
+
+Stock Reels turns that feed into the interface. The posts you read build a basket, you check live prices beside them, and you buy the whole basket in one go.
+
+```
+  Read a post  ──►  $TICKER lands in your basket  ──►  confirm once  ──►  share the basket
+```
+
+| | |
+|---|---|
+| **See the signal** | Farcaster posts with every `$TICKER` priced inline, plus a Chainlink reference and its age where a feed exists |
+| **Build without typing** | Reading fills the basket; **Copy basket** mirrors what one account has been posting about |
+| **Meet the community** | [Feel.cash](https://feel.cash) coins paired with each stock, on its card and on the Community page |
+| **Buy and pass it on** | One wallet request for the basket, then a link a friend can open and buy |
+
+### Try it in a minute
+
+1. Open the [live app](https://stock-reel.vercel.app) and go to the **Dashboard**.
+2. Connect MetaMask from the sidebar and switch to Base Sepolia. You need a little [test ETH](https://docs.base.org/base-chain/network-information/network-faucets) for gas.
+3. Open the wallet menu and press **Get 100 test USDC**.
+4. Add stocks with **+**, then press **Buy basket**.
+5. Visit **Community** to see the Feel.cash coins for each stock.
+
+### What is real and what is a demo
+
+| Part | Status |
+|---|---|
+| Stock prices, Farcaster posts, Feel.cash coins | Live data |
+| Buying | **Base Sepolia test market** with our own test tokens, which have no value |
+| X posts | Sample posts, labelled **Sample** |
 
 ## What it does
 
@@ -76,6 +109,9 @@ npm run test:testnet     # checks the deployment and makes a $1 test buy (app ru
 | `officialFeelLaunch` | Only official Feel launches are shown |
 | Holder count | Coins with fewer than 10 holders are hidden |
 | Coin page URL | Opens on feel.cash, through the Farcaster client when inside a mini app |
+| [Stock data API](https://api.feel.cash/v1/stocks/openapi.json) (`/v1/stocks/{ticker}`) | Share price, market session and issuers on each feed card |
+| Coin balances on Base (`balanceOf`) | **Your communities** on `/community` shows the Feel coins your wallet holds |
+| Basket contents | **My baskets** links each bought stock to its Feel community |
 
 - The server reads the newest 3,000 Base launches (30 requests) and caches the result for 15 minutes. A cold start can take about 45 seconds.
 - The block is hidden when a stock has no qualifying coin.
