@@ -19,6 +19,7 @@ import { withSuffix } from "@/lib/attribution";
 import { USDC } from "@/lib/velora";
 import { ShareButtons } from "@/components/ShareButtons";
 import { basketParam } from "@/lib/basket";
+import { addSaved } from "@/lib/saved";
 
 
 export type BasketLeg = { address: string; symbol: string; usd: number };
@@ -140,6 +141,8 @@ export function BasketBuy({ legs }: { legs: BasketLeg[] }) {
       }
 
       sdk.haptics.notificationOccurred("success").catch(() => {});
+      // Keep a record under My baskets.
+      addSaved(snapshot.map((l) => ({ ticker: l.symbol.replace(/c$/, ""), usd: l.usd })), txHash);
       setState({ kind: "done", txHash, legs: snapshot });
     } catch (e) {
       sdk.haptics.notificationOccurred("error").catch(() => {});
