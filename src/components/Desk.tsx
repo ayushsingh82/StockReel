@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { allocate } from "@/lib/basket";
 import type { Post } from "@/lib/social";
+import { AppNav } from "@/components/AppNav";
 import { BasketBuy } from "@/components/BasketBuy";
+import { readSaved, writeSaved } from "@/lib/saved";
+import { ConnectWallet } from "@/components/ConnectWallet";
 import { FarcasterMark, XMark } from "@/components/Brands";
 import { Logo } from "@/components/Logo";
 import { Mascot } from "@/components/landing/Mascot";
@@ -14,7 +17,6 @@ import type { Quote } from "@/lib/quotes";
 type SourceStatus = "skipped" | { status: "ok" | "not_configured" | "error"; message?: string };
 type DeskData = {
   demo?: boolean;
-  demoReason?: "requested" | "no_keys";
   posts: Post[];
   quotes: Record<string, Quote>;
   marketOpen: boolean;
@@ -22,6 +24,8 @@ type DeskData = {
 };
 
 const BAR = ["#5b6bff", "#34d399", "#f5b942", "#fb7185", "#38bdf8", "#c084fc"];
+// Shown as one-tap "add" cards, in this order, when a quote exists.
+const FEATURED = ["NVDA", "TSLA", "AAPL", "META", "MSTR", "AMZN"];
 const MAX_TOTAL = Number(process.env.NEXT_PUBLIC_MAX_BUY_USD ?? 25);
 const TOTALS = [5, 10, 25].filter((n) => n <= MAX_TOTAL);
 
@@ -151,6 +155,14 @@ export function Desk() {
   // Replace the basket with the stocks one account posted about this week.
   const [mirrorMsg, setMirrorMsg] = useState<string | null>(null);
   const mirror = useCallback(async (p: Post) => {
+    // Sample accounts don't exist, so copy the tickers in the post itself.
+    if (p.id.startsWith("demo:")) {
+      setRemoved(new Set());
+      setWeights(Object.fromEntries(p.tickers.map((t) => [t, 1])));
+      setSheet(true);
+      setMirrorMsg("Basket copied from this sample post.");
+      return;
+    }
     setMirrorMsg(`Reading @${p.author.handle}'s posts…`);
     try {
       const res = await fetch(`/api/caller?source=${p.source}&handle=${encodeURIComponent(p.author.handle)}`);
@@ -179,16 +191,20 @@ export function Desk() {
   }, [weights, quotes, total]);
   const basketCount = legs.length;
 
+  const featured = FEATURED.filter((t) => quotes[t]).slice(0, 4);
+  const samples = data?.posts.filter((p) => p.id.startsWith("demo:")).length ?? 0;
+  const feedState = !data ? "…" : samples === 0 ? "Live" : samples === data.posts.length ? "Sample" : "Live + sample";
+
   const status = data?.status;
   const notes: string[] = [];
   if (status) {
-    for (const [name, s, key] of [
-      ["Farcaster", status.farcaster, "NEYNAR_API_KEY"],
-      ["X", status.x, "X_BEARER_TOKEN"],
+    for (const [name, s] of [
+      ["Farcaster", status.farcaster],
+      ["X", status.x],
     ] as const) {
-      if (s === "skipped") continue;
-      if (s.status === "not_configured") notes.push(`${name} is off. Add ${key} to .env.local.`);
-      else if (s.status === "error") notes.push(`${name}: ${s.message ?? "failed to load"}`);
+      // A network that isn't set up shows sample posts, so there is nothing to report.
+      if (s === "skipped" || s.status === "not_configured") continue;
+      if (s.status === "error") notes.push(`${name}: ${s.message ?? "failed to load"}`);
       else if (s.message) notes.push(s.message);
     }
   }
@@ -198,11 +214,13 @@ export function Desk() {
   const total$ = legs.reduce((s, l) => s + l.usd, 0);
 
   return (
-    <div className="h-dvh bg-[#f5f4f0] text-[#17171a] lg:grid lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="h-dvh bg-[#fdfdfc] text-[#17171a] lg:grid lg:grid-cols-[minmax(0,1fr)_390px] lg:pl-60">
+      <AppNav active="/desk" mobile={false} />
+
       {/* LEFT: the feed */}
       <section className="flex h-full min-h-0 min-w-0 flex-col">
-        <header className="flex shrink-0 flex-col gap-3 border-b border-black/5 bg-white/85 p-4 backdrop-blur-xl">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <header className="flex shrink-0 flex-col gap-3 border-b border-[#e3e7f5] bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 lg:hidden">
             <Link href="/" className="flex items-center gap-2.5">
               <Logo size={36} />
               <span className="text-xl font-semibold tracking-tight">Stock Reels</span>
@@ -213,10 +231,66 @@ export function Desk() {
                 <span className={`h-2 w-2 rounded-full ${data?.marketOpen ? "bg-emerald-500" : "bg-amber-400"}`} />
                 {data?.marketOpen ? "US market open" : "US market closed"}
               </span>
-              <Link href="/feed" className="hover:text-[#17171a]">Reels</Link>
-              <Link href="/" className="hidden hover:text-[#17171a] sm:inline">Home</Link>
+              <Link href="/feed" className="hover:text-[#17171a]">Feed</Link>
+              <Link href="/community" className="hover:text-[#17171a]">Community</Link>
+              <Link href="/baskets" className="hover:text-[#17171a]">Saved</Link>
             </span>
           </div>
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em]">
+                Your feed <span className="font-accent font-normal italic">is your basket.</span>
+              </h1>
+              <p className="text-sm text-[#55544f]">Read the feed or add a stock, then buy the basket.</p>
+            </div>
+            <dl className="flex flex-wrap gap-2 text-xs font-semibold">
+              {[
+                ["Posts", String(posts.length)],
+                ["Basket", `${basketCount} stocks`],
+                ["Feed", feedState],
+              ].map(([term, value]) => (
+                <div key={term} className="flex gap-1.5 rounded-full bg-white px-3 py-1.5 ring-1 ring-[#e3e7f5]">
+                  <dt className="text-[#8e8d88]">{term}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          {featured.length ? (
+            <div className="grid grid-cols-2 gap-2 xl:grid-cols-4" aria-label="Add a stock">
+              {featured.map((t) => {
+                const q = quotes[t];
+                const up = (q.change24hPct ?? 0) >= 0;
+                const added = (weights[t] ?? 0) > 0;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => pin(t)}
+                    aria-label={`Add ${t} to your basket`}
+                    className={`flex flex-col gap-2 rounded-2xl bg-white p-3 text-left transition ${added ? "ring-2 ring-[#0000ff]" : "ring-1 ring-[#e3e7f5] hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(0,10,120,0.12)]"}`}
+                  >
+                    <span className="flex items-center gap-2">
+                      {q.iconUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={q.iconUrl} alt="" className="h-8 w-8 rounded-full" />
+                      ) : null}
+                      <span className="flex-1 text-sm font-bold">{t}</span>
+                      <span aria-hidden className={`grid h-6 w-6 place-items-center rounded-full text-sm font-bold ${added ? "bg-[#0000ff] text-white" : "bg-[#eef1ff] text-[#0000ff]"}`}>{added ? "✓" : "+"}</span>
+                    </span>
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span className="font-display text-lg font-bold tabular-nums">{usd(q.priceUsd)}</span>
+                      {q.change24hPct != null ? (
+                        <span className={`text-xs font-semibold ${up ? "text-emerald-600" : "text-rose-500"}`}>{up ? "▲" : "▼"} {Math.abs(q.change24hPct).toFixed(1)}%</span>
+                      ) : null}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex rounded-full bg-[#f5f4f0] p-1">
               <button type="button" onClick={() => setSource("all")} className={seg(source === "all")}>All</button>
@@ -265,11 +339,9 @@ export function Desk() {
               </p>
             </div>
           ) : null}
-          {data?.demo ? (
-            <p className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-              {data.demoReason === "no_keys"
-                ? "Showing sample posts because no social keys are set. Add NEYNAR_API_KEY (Farcaster) or X_BEARER_TOKEN (X) for live posts. Prices and the buy flow are real."
-                : "Sample posts for preview. Prices and the buy flow are real; the posts are not."}
+          {data?.posts.some((p) => p.id.startsWith("demo:")) ? (
+            <p className="rounded-xl bg-[#f3f5ff] px-3 py-2 text-xs text-[#3d3d45]">
+              Posts marked Sample are for preview. Prices are real.
             </p>
           ) : null}
           {notes.map((n) => (
@@ -323,7 +395,7 @@ export function Desk() {
         </button>
 
         <div className="hidden items-center justify-between lg:flex">
-          <h2 className="text-xl font-semibold tracking-[-0.4px]">Your basket</h2>
+          <h2 className="font-display text-2xl font-bold tracking-tight">Your basket</h2>
           <label className="flex items-center gap-2 text-xs font-medium text-[#55544f]">
             <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} className="accent-[#0000ff]" />
             Build as I scroll
@@ -333,6 +405,7 @@ export function Desk() {
           <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} className="accent-[#0000ff]" />
           Build as I scroll
         </label>
+        <ConnectWallet className="shrink-0 border border-[#0000ff] text-[#0000ff] hover:bg-[#eef1ff] lg:hidden" />
         {mirrorMsg ? <p className="rounded-xl bg-[#eef1ff] px-3 py-2 text-xs font-medium text-[#0000ff]">{mirrorMsg}</p> : null}
 
         {legs.length === 0 ? (
@@ -404,6 +477,16 @@ export function Desk() {
                 return q ? [{ address: q.address, symbol: q.symbol, usd: l.usd }] : [];
               })}
             />
+            <button
+              type="button"
+              onClick={() => {
+                writeSaved([{ at: Date.now(), legs: legs.map((l) => ({ ticker: l.ticker, usd: l.usd })) }, ...readSaved()]);
+                setMirrorMsg("Saved. Find it under My baskets.");
+              }}
+              className="shrink-0 rounded-full border border-black/10 py-2.5 text-sm font-semibold hover:bg-[#f5f4f0]"
+            >
+              Save basket
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -484,6 +567,9 @@ function PostCard({
         <span className="flex items-center gap-1.5 rounded-full bg-[#f5f4f0] px-2.5 py-1.5" title={post.source === "x" ? "X" : "Farcaster"}>
           {post.source === "x" ? <XMark className="h-3.5 w-3.5" title="X" /> : <FarcasterMark className="h-4 w-4" />}
         </span>
+        {post.id.startsWith("demo:") ? (
+          <span className="rounded-full bg-[#eef1ff] px-2.5 py-1 text-xs font-semibold text-[#0000ff]">Sample</span>
+        ) : null}
         <button
           type="button"
           onClick={() => onMirror(post)}

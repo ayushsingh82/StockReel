@@ -48,7 +48,8 @@ export async function GET(request: Request) {
     const known = Object.keys(quotes);
     const hot = known.slice(0, 8); // ranked list is already strongest first
 
-    const demoPayload = (reason: "requested" | "no_keys") => {
+    // Labelled sample posts, used when a network has no API access.
+    const samplePosts = (): Post[] => {
       const [a, b, c] = known;
       const now = Date.now();
       const mk = (i: number, source: "farcaster" | "x", handle: string, name: string, text: string, tickers: string[], mins: number, likes: number): Post => ({
@@ -57,19 +58,21 @@ export async function GET(request: Request) {
         likes, reposts: Math.round(likes / 6), replies: Math.round(likes / 9),
         url: source === "x" ? "https://x.com" : "https://farcaster.xyz",
       });
-      return Response.json({
-        demo: true, demoReason: reason, quotes, marketOpen: isUsMarketOpen(), fid: null,
-        status: { farcaster: { status: "ok" }, x: { status: "ok" } },
-        posts: [
-          mk(1, "farcaster", "sampleuser", "Sample Trader", `$${a} is ripping again. Volume is double the 7d average and nobody is talking about it yet.`, [a], 4, 128),
-          mk(2, "x", "samplemacro", "Sample Macro", `Rotation out of $${b} into $${c} continues. Watching the open.`, [b, c], 17, 342),
-          mk(3, "farcaster", "samplebuilder", "Sample Builder", `Tokenized stocks on Base at 2am is still wild. Picked up some $${c} between meetings.`, [c], 38, 56),
-          mk(4, "x", "sampleearnings", "Sample Earnings", `Earnings week. $${a} and $${b} are the two names everyone is positioned around.`, [a, b], 71, 910),
-        ],
-      });
+      return [
+        mk(1, "farcaster", "sampleuser", "Sample Trader", `$${a} is ripping again. Volume is double the 7d average and nobody is talking about it yet.`, [a], 4, 128),
+        mk(2, "x", "samplemacro", "Sample Macro", `Rotation out of $${b} into $${c} continues. Watching the open.`, [b, c], 17, 342),
+        mk(3, "farcaster", "samplebuilder", "Sample Builder", `Tokenized stocks on Base at 2am is still wild. Picked up some $${c} between meetings.`, [c], 38, 56),
+        mk(4, "x", "sampleearnings", "Sample Earnings", `Earnings week. $${a} and $${b} are the two names everyone is positioned around.`, [a, b], 71, 910),
+      ];
     };
+    const demoPayload = () =>
+      Response.json({
+        demo: true, quotes, marketOpen: isUsMarketOpen(), fid: null,
+        status: { farcaster: { status: "ok" }, x: { status: "ok" } },
+        posts: samplePosts().filter((p) => source === "all" || p.source === source),
+      });
     // ?demo=1 always shows clearly labelled sample posts.
-    if (sp.get("demo") === "1") return demoPayload("requested");
+    if (sp.get("demo") === "1") return demoPayload();
 
     const skipped: SourceResult = { posts: [], status: "ok" };
     const [fc, x] = await Promise.all([
@@ -80,14 +83,20 @@ export async function GET(request: Request) {
     // No keys configured at all: show the labelled samples instead of a blank page.
     const fcOff = source === "x" || fc.status === "not_configured";
     const xOff = source === "farcaster" || x.status === "not_configured";
-    if (fcOff && xOff) return demoPayload("no_keys");
+    if (fcOff && xOff) return demoPayload();
 
     // Newest first; engagement breaks ties between same-minute posts.
-    const posts = [...fc.posts, ...x.posts].sort(
+    const live = [...fc.posts, ...x.posts].sort(
       (a, b) =>
         Date.parse(b.timestamp) - Date.parse(a.timestamp) ||
         b.likes - a.likes,
     );
+    // A network without API access is filled with samples, after the real posts.
+    const missing = [
+      ...(source !== "x" && fc.status === "not_configured" ? ["farcaster"] : []),
+      ...(source !== "farcaster" && x.status === "not_configured" ? ["x"] : []),
+    ];
+    const posts = [...live, ...samplePosts().filter((p) => missing.includes(p.source))];
 
     return Response.json({
       posts,
