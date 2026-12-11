@@ -69,7 +69,7 @@ async function Basket({ searchParams }: Props) {
                   <img src={l.q.iconUrl} alt="" className="h-9 w-9 rounded-lg" />
                 ) : null}
                 <div className="flex-1">
-                  <p className="font-pixel text-lg font-black leading-none">{l.ticker}</p>
+                  <p className="text-lg font-normal leading-none">{l.ticker}</p>
                   <p className="mt-1 text-xs text-[#8e8d88]">${l.q.priceUsd.toFixed(2)}</p>
                 </div>
                 <p className="text-sm font-medium">${l.usd.toFixed(2)}</p>

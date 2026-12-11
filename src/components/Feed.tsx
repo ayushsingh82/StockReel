@@ -237,7 +237,7 @@ export function Feed({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={s.iconUrl} alt="" className="h-14 w-14 rounded-2xl ring-2 ring-white/10" />
               ) : null}
-              <h1 className="font-pixel text-5xl font-black leading-none tracking-wide">{s.symbol}</h1>
+              <h1 className="font-sans text-5xl font-light leading-none tracking-tight">{s.symbol}</h1>
               <p className="text-white/60">{s.name}</p>
               <p className="text-3xl font-medium tracking-[-0.7px]">{usd(s.priceUsd)}</p>
               {change != null ? (

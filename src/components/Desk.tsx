@@ -381,7 +381,7 @@ export function Desk() {
                       <img src={q.iconUrl} alt="" className="h-9 w-9 rounded-xl" />
                     ) : null}
                     <div className="min-w-0 flex-1">
-                      <p className="font-pixel text-lg font-black leading-none">{l.ticker}</p>
+                      <p className="text-lg font-normal leading-none">{l.ticker}</p>
                       <p className="mt-1 text-xs text-[#8e8d88]">
                         {usd(q.priceUsd)}
                         {q.change24hPct != null ? (
@@ -524,7 +524,7 @@ function PostCard({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={q.iconUrl} alt="" className="h-5 w-5 rounded-md" />
                 ) : null}
-                <span className="font-pixel font-bold">{t}</span>
+                <span className="font-normal">{t}</span>
                 <span className="text-[#55544f]">{usd(q.priceUsd)}</span>
                 {q.change24hPct != null ? (
                   <span className={up ? "text-emerald-600" : "text-rose-500"}>{up ? "▲" : "▼"}{Math.abs(q.change24hPct).toFixed(1)}%</span>
