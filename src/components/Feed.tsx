@@ -255,7 +255,7 @@ export function Feed({
                 </p>
                 <Reference stock={s} refs={refs} />
                 <CastCard stock={s} />
-                <FeelCoins token={s.address} symbol={s.symbol} />
+                <FeelCoins token={s.address} symbol={s.symbol} priceUsd={s.priceUsd} />
               </div>
 
               <div className="flex flex-col items-center gap-3 rounded-[28px] bg-white/95 p-5 shadow-[0_18px_50px_rgba(0,10,120,0.22)]">
