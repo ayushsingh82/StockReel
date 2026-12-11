@@ -11,6 +11,8 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-pixel: var(--font-doto);
+  --font-display: var(--font-bricolage);
+  --font-accent: var(--font-instrument);
 }
 
 @media (prefers-color-scheme: dark) {

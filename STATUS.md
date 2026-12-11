@@ -44,7 +44,7 @@ Legend: done = built and checked as far as noted. Anything marked **untested** h
 - Farcaster cast boost and the source-cast box on each card: code written, **untested** (see below).
 
 **Docs**
-- `README.md` (idea), `plan.md` (day-by-day plan), `architecture.md` (design and risks), `phase0-findings.md` (research), `docs-ref/` (pulled Farcaster and Base docs).
+- `README.md` (idea), `plan.md` (day-by-day plan), `architecture.md` (design and risks), `phase0-findings.md` (research), `src/docs-ref/` (pulled Farcaster and Base docs).
 
 ## Left
 

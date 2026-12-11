@@ -17,7 +17,7 @@ Copy any account's basket, buy it in one confirmation, and share yours.
 
 </div>
 
-> **Status:** hackathon build for **Base Stocks Maxxing** (Meme and Community Economies track, with an Agentic Stock Finance extension). Submission deadline **Dec 5, 2026 (UTC)**. See [What is tested](#what-is-tested) before relying on anything here.
+> **Status:** hackathon build for **[Base Stocks Maxxing](https://www.base.org/stocksmaxxing)** (Meme and Community Economies track, with [Feel.cash](https://feel.cash) as the launch partner). Submission deadline **Dec 12, 2026, 11:59 PM UTC**. See [What is tested](#what-is-tested) before relying on anything here.
 
 ## What it does
 
@@ -30,7 +30,24 @@ People talk about stocks all day on Farcaster and X, but acting on that chatter 
 | **Basket buy** | `/desk`, `/basket` | One wallet prompt: USDC approvals and every swap batched into one request. |
 | **Shared baskets** | `/basket?t=NVDA:5,TSLA:3` | A link that opens as a Farcaster mini app with the basket pre-filled, with a generated preview image. |
 | **Reels** | `/feed` | The original full-screen swipe feed of trending tokenized stocks, with a one-tap buy. |
+| **Community coins** | `/feed` | Up to three [Feel.cash](https://feel.cash) coins paired with the stock on the card, with holder counts and a link to each. |
 | **Website** | `/` | The project landing page. |
+
+## Feel.cash integration
+
+[Feel.cash](https://feel.cash) is a launchpad where anyone can launch a coin paired with a tokenized stock ([how pairing works](https://docs.feel.cash/launch/stock-pairings.md)). Stock Reels puts those coins next to the stock they are paired with, so a stock's community shows up in the feed.
+
+| What we use | How |
+|---|---|
+| [Public API v1](https://docs.feel.cash/developers-and-integrators/api.md) | `GET https://api.feel.cash/v1/launches?chain=base`, no API key |
+| Pair address (`market.numeraireAddress`) | Matches each coin to a tokenized stock by contract address, never by ticker |
+| `officialFeelLaunch` | Only official Feel launches are shown |
+| Holder count | Coins with fewer than 10 holders are hidden |
+| Coin page URL | Opens on feel.cash, through the Farcaster client when inside a mini app |
+
+- The server reads the newest 3,000 Base launches (30 requests) and caches the result for 15 minutes. A cold start can take about 45 seconds.
+- The block is hidden when a stock has no qualifying coin.
+- Stock Reels does not launch, trade or endorse these coins. They are user-made and are not shares.
 
 ### Design principles
 
@@ -48,6 +65,8 @@ People talk about stocks all day on Farcaster and X, but acting on that chatter 
                      ├─►  /api/desk  ──►  posts + $TICKER matches ─┐
  X API v2            ┘                                             │
                                                                    ▼
+ Feel.cash public API ──► /api/feel ──► paired community coins on /feed cards
+
  Coinbase Tokenized Stocks API ─► token list ─┐            Desk UI (basket weights
  GeckoTerminal DEX markets ─────► prices ─────┼─► quotes ──► from posts you read)
  Chainlink / Coinbase NAV ──────► reference ──┘                    │
@@ -66,7 +85,7 @@ People talk about stocks all day on Farcaster and X, but acting on that chatter 
 
 - **App:** Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4
 - **Wallet and chain:** `@farcaster/miniapp-sdk`, `wagmi` v2, `viem`, `ox` (ERC-8021 attribution), Base mainnet
-- **Data:** Coinbase Tokenized Stocks API, GeckoTerminal, Chainlink, Neynar (Farcaster), X API v2
+- **Data:** Coinbase Tokenized Stocks API, GeckoTerminal, Chainlink, Neynar (Farcaster), X API v2, Feel.cash public API
 - **Execution:** Velora (ParaSwap) aggregator
 
 ## Getting started
@@ -109,19 +128,19 @@ Open <http://localhost:3000>. The Desk works without keys (it shows labelled sam
 | `src/app/desk/` | The Desk (`/desk`) |
 | `src/app/basket/` | Shared basket page (`/basket`) |
 | `src/app/feed/` | Swipe feed (`/feed`) |
-| `src/app/api/` | `desk`, `caller`, `og`, `quote`, `swap`, `stocks`, `trending`, `sparkline` |
+| `src/app/api/` | `desk`, `caller`, `og`, `quote`, `swap`, `stocks`, `trending`, `sparkline`, `feel` |
 | `src/components/landing/` | Landing page sections |
-| `src/components/` | `Desk`, `BasketBuy`, `BuyButton`, `Feed`, `Logo`, `Brands`, `ShareButtons` and more |
-| `src/lib/` | `social` (Farcaster and X), `quotes`, `basket`, `market`, `stocks`, `velora`, `chainlink`, `attribution` |
+| `src/components/` | `Desk`, `BasketBuy`, `BuyButton`, `Feed`, `FeelCoins`, `Logo`, `Brands`, `ShareButtons` and more |
+| `src/lib/` | `social` (Farcaster and X), `quotes`, `basket`, `market`, `stocks`, `velora`, `chainlink`, `attribution`, `feel` |
 | `plan.md`, `architecture.md`, `phase0-findings.md`, `STATUS.md` | Build plan, design and risks, research, and current status |
-| `docs-ref/` | Pulled copies of the Farcaster and Base docs we rely on (reference only) |
+| `src/docs-ref/` | Pulled copies of the Farcaster and Base docs we rely on (reference only) |
 
 ## What is tested
 
 Honest status, so nobody is surprised:
 
-- **Checked:** type check, lint and production build pass. The landing page, Desk (with sample posts) and `/basket` render at desktop width, and the Desk at a 500px width.
-- **Not yet tested:** live Farcaster and X calls (no keys yet), Copy basket with real accounts, a real basket buy with a funded wallet, behaviour inside a Farcaster client, and a phone-width pass on the landing page.
+- **Checked:** type check, lint and production build pass. The landing page, Desk (with sample posts) and `/basket` render at desktop width, and the Desk at a 500px width. On a local build the feed showed a real Farcaster cast and Feel.cash coins from the live API.
+- **Not yet tested:** live X calls, Copy basket with real accounts, a real basket buy with a funded wallet, behaviour inside a Farcaster client, and a phone-width pass on the landing page.
 - **Earlier checks:** a $1 USDC to stock swap was simulated on Base during research. See `phase0-findings.md`.
 
 See `STATUS.md` for the full list.

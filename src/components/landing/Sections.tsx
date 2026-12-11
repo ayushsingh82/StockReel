@@ -470,8 +470,8 @@ export function Finale() {
       <div aria-hidden className="absolute -left-[10%] top-[24%] -z-10 h-40 w-[50%] rounded-full bg-white/30 blur-3xl" />
       <div aria-hidden className="absolute -right-[8%] top-[34%] -z-10 h-48 w-[45%] rounded-full bg-white/25 blur-3xl" />
       <div className="mx-auto flex max-w-[960px] flex-col items-center gap-5 px-4 pb-24 pt-[300px] text-center md:pb-[100px] md:pt-[440px]">
-        <h2 className="text-[40px] font-semibold leading-[1.05] tracking-[-1.4px] text-[#fafaf9] [filter:drop-shadow(0_2px_12px_rgba(0,0,80,0.25))] md:text-[64px] md:tracking-[-2.2px]">
-          Your feed is your basket.
+        <h2 className="font-display text-[44px] font-extrabold leading-[1.02] tracking-[-0.035em] text-white [filter:drop-shadow(0_2px_12px_rgba(0,0,80,0.25))] md:text-[72px]">
+          Your feed <span className="font-accent text-[1.06em] font-normal italic tracking-[-0.01em]">is your basket.</span>
         </h2>
         <p className="max-w-[460px] text-base leading-normal text-white/90 md:text-lg">Scroll, copy, buy. Built on Base with tokenized stocks.</p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">

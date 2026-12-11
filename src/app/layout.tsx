@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Doto, Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Doto, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { MiniAppReady } from "@/components/MiniAppReady";
 import { Providers } from "@/components/Providers";
@@ -13,6 +13,10 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+// Headline pair: a heavy grotesque, then an italic serif.
+const displayFont = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
+const accentFont = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], weight: "400", style: "italic" });
 
 const doto = Doto({
   variable: "--font-doto",
@@ -48,7 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable} ${doto.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${doto.variable} ${displayFont.variable} ${accentFont.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <Providers>

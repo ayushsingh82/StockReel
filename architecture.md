@@ -32,7 +32,7 @@ This is the first design. Anything marked **VERIFY** is not confirmed yet and is
 - Standard web app built with Next.js. It calls `sdk.actions.ready()` to hide the splash screen.
 - Manifest at `/.well-known/farcaster.json` with the signed `accountAssociation`. Embed metadata uses the `fc:miniapp` meta tag (not the legacy `fc:frame`).
 - Optional `requiredCapabilities: ["wallet.getEthereumProvider"]` so unsupported hosts do not load it.
-- Base retired MiniKit and its own mini apps, so we do not use them. Source: `docs-ref/base_sdks_migrated-products.md`.
+- Base retired MiniKit and its own mini apps, so we do not use them. Source: `src/docs-ref/base_sdks_migrated-products.md`.
 
 ### 2. Token catalog (`/api/stocks`)
 - Source: `GET https://api.coinbase.com/v1/tokenized-stocks` (public, no key, read-only). Paginated with `page_token`, up to 500 per page. 415 tokens at the time of writing.
@@ -108,4 +108,4 @@ Leverage and shorting, lending, the caller leaderboard, X chatter, user accounts
 
 ## References
 
-All in `docs-ref/`. Key files: `base_build-on-base_integrate-defi_list-tokenized-stocks.md`, `base_sdks_tokenized-stocks_overview.md`, `base_specifications_builder-codes_for-app-developers.md`, `base_sdks_migrated-products.md`, `miniapps_farcaster_xyz_llms-full_txt.txt`.
+All in `src/docs-ref/`. Key files: `base_build-on-base_integrate-defi_list-tokenized-stocks.md`, `base_sdks_tokenized-stocks_overview.md`, `base_specifications_builder-codes_for-app-developers.md`, `base_sdks_migrated-products.md`, `miniapps_farcaster_xyz_llms-full_txt.txt`.

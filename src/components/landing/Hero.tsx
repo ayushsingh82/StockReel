@@ -115,9 +115,9 @@ export function Hero({ ticks }: { ticks: Tick[] }) {
         <p className="lp-rise rounded-full bg-white/15 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white ring-1 ring-white/30 backdrop-blur" style={{ animationDelay: "0.1s" }}>
           Tokenized stocks on Base
         </p>
-        <h1 className="text-[46px] font-semibold leading-[1.04] tracking-[-1.6px] text-[#fafaf9] md:text-[clamp(52px,min(6vw,9vh),80px)] md:tracking-[-2.8px]">
+        <h1 className="font-display text-[56px] font-extrabold leading-[0.98] tracking-[-0.035em] text-white md:text-[clamp(64px,min(8vw,12vh),108px)]">
           <Words text="Your feed" /> <br />
-          <span className="text-white/70"><Words text="is your basket." delay={0.35} /></span>
+          <span className="font-accent text-[1.06em] font-normal italic tracking-[-0.01em] text-white"><Words text="is your basket." delay={0.35} /></span>
         </h1>
         <p className="lp-rise max-w-[560px] text-base leading-normal text-white/90 md:text-lg" style={{ animationDelay: "0.55s" }}>
           Scroll Farcaster and X. Every stock people mention fills a basket of
