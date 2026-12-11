@@ -33,6 +33,38 @@ People talk about stocks all day on Farcaster and X, but acting on that chatter 
 | **Community coins** | `/feed` | Up to three [Feel.cash](https://feel.cash) coins paired with the stock on the card, with holder counts and a link to each. |
 | **Website** | `/` | The project landing page. |
 
+## Testnet deployment
+
+Buys currently run on **Base Sepolia** (chain ID 84532) against our own test market, [`contracts/src/TestMarket.sol`](contracts/src/TestMarket.sol). The test tokens are not Coinbase tokenized stocks and have no value. Prices on screen and Feel.cash coins are live mainnet data.
+
+| Contract | Address on Base Sepolia |
+|---|---|
+| TestSwap (fixed-price market) | [`0xed314E80514C53d52c61ac4e9724471344c4A2c6`](https://sepolia.basescan.org/address/0xed314E80514C53d52c61ac4e9724471344c4A2c6) |
+| TestUSDC `tUSDC` (6 decimals, public faucet) | [`0x72fbB9EAC9546efeDc9710F2F4bCBc1c340Bc99F`](https://sepolia.basescan.org/address/0x72fbB9EAC9546efeDc9710F2F4bCBc1c340Bc99F) |
+| Test stock `tNVDA` | [`0xCc691e79D4D1f1b2B701bCAe00703c8F8CfF1B1A`](https://sepolia.basescan.org/address/0xCc691e79D4D1f1b2B701bCAe00703c8F8CfF1B1A) |
+| Test stock `tTSLA` | [`0xd1C85fe5b579Eb03f43076BdA10F4674a8b95ECf`](https://sepolia.basescan.org/address/0xd1C85fe5b579Eb03f43076BdA10F4674a8b95ECf) |
+| Test stock `tMETA` | [`0x1461B4AA811576846593E81e5360B3c1A7e9a1Db`](https://sepolia.basescan.org/address/0x1461B4AA811576846593E81e5360B3c1A7e9a1Db) |
+| Test stock `tMSTR` | [`0xAf65f07dAeEbaD6EC9eaC248dd2EC3692fad69eb`](https://sepolia.basescan.org/address/0xAf65f07dAeEbaD6EC9eaC248dd2EC3692fad69eb) |
+| Test stock `tGOOGL` | [`0x3Ce00c43F87C80993bB98B08ECD95a4D6F3DD124`](https://sepolia.basescan.org/address/0x3Ce00c43F87C80993bB98B08ECD95a4D6F3DD124) |
+| Test stock `tSNDK` | [`0xA090c48127B2865741C45E55Aa415235AFBbf5d5`](https://sepolia.basescan.org/address/0xA090c48127B2865741C45E55Aa415235AFBbf5d5) |
+| Test stock `tBE` | [`0x7d9bf1FEBa59C4FBb8Ac32334518fCE535217a79`](https://sepolia.basescan.org/address/0x7d9bf1FEBa59C4FBb8Ac32334518fCE535217a79) |
+| Test stock `tHOOD` | [`0xE7f80132a6FeD4dbE9d1d29Dc96542aB296b2647`](https://sepolia.basescan.org/address/0xE7f80132a6FeD4dbE9d1d29Dc96542aB296b2647) |
+| Test stock `tSPCX` | [`0x8980dA4Cac1DEd8e7340Ee116cFe67C7182bD763`](https://sepolia.basescan.org/address/0x8980dA4Cac1DEd8e7340Ee116cFe67C7182bD763) |
+
+| Reference | Link |
+|---|---|
+| Deployer | [`0x250769d02cFcD93C430B1AAEe49E5dF4dE7e22fE`](https://sepolia.basescan.org/address/0x250769d02cFcD93C430B1AAEe49E5dF4dE7e22fE) |
+| Example $1 test buy | [transaction](https://sepolia.basescan.org/tx/0x642d77c7eb972f7013b1b12fac6f1b77b08e1d81ea2b486aa95c4ce2c2494eea) |
+| Explorer | <https://sepolia.basescan.org> |
+| Test ETH faucets | [Base docs list](https://docs.base.org/base-chain/network-information/network-faucets) |
+
+**Try it:** connect MetaMask, open the wallet menu, press **Get 100 test USDC**, then buy from the feed or the Dashboard. Addresses are read from [`src/lib/constant.ts`](src/lib/constant.ts); set `NEXT_PUBLIC_TESTNET=0` to buy on mainnet instead.
+
+```bash
+npm run test:contracts   # Foundry unit tests
+npm run test:testnet     # checks the deployment and makes a $1 test buy (app running)
+```
+
 ## Feel.cash integration
 
 [Feel.cash](https://feel.cash) is a launchpad where anyone can launch a coin paired with a tokenized stock ([how pairing works](https://docs.feel.cash/launch/stock-pairings.md)). Stock Reels puts those coins next to the stock they are paired with, so a stock's community shows up in the feed.

@@ -21,8 +21,8 @@ export default async function Landing() {
         <Hero ticks={ticks} />
         <Statement
           lines={[
-            ["Scroll Farcaster", { brand: "farcaster", note: "Beta live" }],
-            ["and", { brand: "x", note: "Coming soon" }, "every day."],
+            ["Scroll Farcaster", { brand: "farcaster", note: "Beta v2 live" }],
+            ["and", { brand: "x", note: "Beta v1 live" }, "every day."],
             ["Every stock", { icon: ticks[0].icon, label: "N" }, "you read"],
             ["fills your", { icon: ticks[1].icon, label: "T" }, "basket."],
           ]}
