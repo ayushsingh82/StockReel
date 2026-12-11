@@ -1,11 +1,11 @@
 "use client";
 
+import { APP_URL } from "@/lib/constant";
 import { sdk } from "@farcaster/miniapp-sdk";
 import { FarcasterMark, XMark } from "@/components/Brands";
 
 // Share to Farcaster, X and Telegram. Farcaster uses the mini app composer
 // when inside a client and falls back to a web compose link.
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "";
 
 export function ShareButtons({
   text,

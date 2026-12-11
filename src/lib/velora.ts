@@ -2,9 +2,13 @@
 // on Base. No API key needed. The transaction-building step comes later,
 // once a wallet address is available.
 
+import { createPublicClient, encodeFunctionData, http, parseAbi } from "viem";
+import { baseSepolia } from "viem/chains";
+import { TEST_MARKET, TESTNET } from "@/lib/net";
+
 export const BASE_CHAIN_ID = 8453;
 export const USDC = {
-  address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  address: TESTNET ? TEST_MARKET.usdc : "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
   decimals: 6,
 } as const;
 
@@ -40,6 +44,24 @@ type PriceRoute = {
 
 export class NoRouteError extends Error {}
 
+// ---- Base Sepolia test market ----
+
+const testAbi = parseAbi([
+  "function priceOf(address) view returns (uint256)",
+  "function buy(address stock, uint256 usdcIn, uint256 minOut) returns (uint256)",
+]);
+
+// The UI identifies a stock by its mainnet address; map it to our test token
+// and read the price the contract will actually charge.
+async function testListing(mainnet: string) {
+  const entry = Object.values(TEST_MARKET.stocks).find((s) => s.mainnet.toLowerCase() === mainnet.toLowerCase());
+  if (!entry) throw new NoRouteError("This stock is not on the testnet market");
+  const client = createPublicClient({ chain: baseSepolia, transport: http() });
+  const price = await client.readContract({ address: TEST_MARKET.swap, abi: testAbi, functionName: "priceOf", args: [entry.token] });
+  if (price === BigInt(0)) throw new NoRouteError("This stock is not on the testnet market");
+  return { token: entry.token, price };
+}
+
 export async function getBuyQuote(args: {
   token: string;
   decimals: number;
@@ -49,6 +71,24 @@ export async function getBuyQuote(args: {
 }): Promise<Quote> {
   const slippageBps = args.slippageBps ?? DEFAULT_SLIPPAGE_BPS;
   const amount = BigInt(Math.round(args.usd * 10 ** USDC.decimals));
+
+  if (TESTNET) {
+    const { price } = await testListing(args.token);
+    const tokenOut = args.usd / (Number(price) / 10 ** USDC.decimals);
+    return {
+      token: args.token,
+      usdIn: args.usd,
+      tokenOut,
+      minTokenOut: tokenOut * (1 - slippageBps / 10_000),
+      sharesOut: tokenOut * (args.multiplier ?? 1),
+      execPriceUsd: args.usd / tokenOut,
+      gasUsd: null,
+      venue: "test market on Base Sepolia",
+      spender: TEST_MARKET.swap,
+      slippageBps,
+      quotedAt: Date.now(),
+    };
+  }
 
   const url = new URL(`${API}/prices`);
   url.searchParams.set("srcToken", USDC.address);
@@ -110,6 +150,18 @@ export async function buildSwapTx(args: {
 }): Promise<{ tx: SwapTx; spender: string; usdcAmount: string }> {
   const slippageBps = args.slippageBps ?? DEFAULT_SLIPPAGE_BPS;
   const amount = BigInt(Math.round(args.usd * 10 ** USDC.decimals)).toString();
+
+  if (TESTNET) {
+    const { token, price } = await testListing(args.token);
+    const out = (BigInt(amount) * BigInt(10) ** BigInt(18)) / price;
+    const minOut = (out * BigInt(10_000 - slippageBps)) / BigInt(10_000);
+    const data = encodeFunctionData({ abi: testAbi, functionName: "buy", args: [token, BigInt(amount), minOut] });
+    return {
+      tx: { to: TEST_MARKET.swap, data, value: "0", chainId: baseSepolia.id },
+      spender: TEST_MARKET.swap,
+      usdcAmount: amount,
+    };
+  }
 
   const priceUrl = new URL(`${API}/prices`);
   priceUrl.searchParams.set("srcToken", USDC.address);

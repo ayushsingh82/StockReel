@@ -1,3 +1,4 @@
+import { APP_URL } from "@/lib/constant";
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Doto, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
@@ -24,7 +25,7 @@ const doto = Doto({
   weight: ["400", "700", "900"],
 });
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+const appUrl = APP_URL;
 
 const miniAppEmbed = {
   version: "1",

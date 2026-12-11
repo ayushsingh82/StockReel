@@ -1,9 +1,11 @@
 "use client";
 
+import { APP_URL } from "@/lib/constant";
 import { sdk } from "@farcaster/miniapp-sdk";
 import { useState } from "react";
 import { encodeFunctionData, erc20Abi, formatUnits } from "viem";
-import { base } from "wagmi/chains";
+import { CHAIN, EXPLORER, TESTNET } from "@/lib/net";
+import { pickConnector } from "@/lib/wagmi";
 import {
   useAccount,
   useConfig,
@@ -18,7 +20,6 @@ import { USDC } from "@/lib/velora";
 import { ShareButtons } from "@/components/ShareButtons";
 import { basketParam } from "@/lib/basket";
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "";
 
 export type BasketLeg = { address: string; symbol: string; usd: number };
 
@@ -58,20 +59,11 @@ export function BasketBuy({ legs }: { legs: BasketLeg[] }) {
       let user = account;
       if (!user) {
         step("Connecting wallet…");
-        let lastErr: unknown;
-        for (const connector of connectors) {
-          try {
-            user = (await connectAsync({ connector })).accounts[0];
-            break;
-          } catch (e) {
-            lastErr = e;
-          }
-        }
-        if (!user) throw lastErr instanceof Error ? lastErr : new Error("No wallet available");
+        user = (await connectAsync({ connector: await pickConnector(connectors) })).accounts[0];
       }
-      if ((chainId ?? base.id) !== base.id) {
-        step("Switching to Base…");
-        await switchChainAsync({ chainId: base.id });
+      if ((chainId ?? CHAIN.id) !== CHAIN.id) {
+        step(`Switching to ${CHAIN.name}…`);
+        await switchChainAsync({ chainId: CHAIN.id });
       }
 
       step("Checking balance…");
@@ -81,11 +73,11 @@ export function BasketBuy({ legs }: { legs: BasketLeg[] }) {
         abi: erc20Abi,
         functionName: "balanceOf",
         args: [user],
-        chainId: base.id,
+        chainId: CHAIN.id,
       });
       if (balance < need) {
         throw new Error(
-          `Not enough USDC on Base. You have ${formatUnits(balance, USDC.decimals)}, need ${total.toFixed(2)}.`,
+          `Not enough USDC on ${CHAIN.name}. You have ${formatUnits(balance, USDC.decimals)}, need ${total.toFixed(2)}.`,
         );
       }
 
@@ -123,7 +115,7 @@ export function BasketBuy({ legs }: { legs: BasketLeg[] }) {
       step("Confirm in your wallet…");
       let txHash = "";
       try {
-        const { id } = await sendCallsAsync({ chainId: base.id, calls: [...approvals, ...swaps] });
+        const { id } = await sendCallsAsync({ chainId: CHAIN.id, calls: [...approvals, ...swaps] });
         step("Waiting for confirmation…");
         try {
           const status = await waitForCallsStatus(config, { id });
@@ -140,7 +132,7 @@ export function BasketBuy({ legs }: { legs: BasketLeg[] }) {
         if (!isUnsupported(e)) throw e;
         for (const [i, call] of [...approvals, ...swaps].entries()) {
           step(`Confirm transaction ${i + 1} of ${approvals.length + swaps.length}…`);
-          const hash = await sendTransactionAsync({ ...call, chainId: base.id });
+          const hash = await sendTransactionAsync({ ...call, chainId: CHAIN.id });
           const r = await waitForTransactionReceipt(config, { hash });
           if (r.status !== "success") throw new Error("A swap failed onchain");
           txHash = hash;
@@ -164,7 +156,7 @@ export function BasketBuy({ legs }: { legs: BasketLeg[] }) {
           text={`Just bought a $${total.toFixed(0)} basket of ${state.legs.map((l) => `$${l.symbol.replace(/c$/, "")}`).join(" ")} straight from my feed. Your feed is your basket. Copy it:`}
         />
         <a
-          href={state.txHash ? `https://basescan.org/tx/${state.txHash}` : "https://basescan.org"}
+          href={state.txHash ? `${EXPLORER}/tx/${state.txHash}` : EXPLORER}
           target="_blank"
           rel="noreferrer"
           className="rounded-full bg-emerald-500 py-3.5 text-center text-base font-semibold text-white"
@@ -191,7 +183,7 @@ export function BasketBuy({ legs }: { legs: BasketLeg[] }) {
           onChange={(e) => setAck(e.target.checked)}
           className="mt-0.5"
         />
-        I am not in the U.S., and I understand these are risky, non-advice trades.
+        {TESTNET ? "Testnet: these are our test tokens, not real stocks. " : ""}I am not in the U.S., and I understand these are risky, non-advice trades.
       </label>
       {state.kind === "error" ? <p className="text-sm text-rose-600">{state.message}</p> : null}
       {state.kind === "working" ? <p className="text-sm text-[#55544f]">{state.step}</p> : null}

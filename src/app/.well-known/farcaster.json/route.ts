@@ -1,6 +1,7 @@
+import { APP_URL } from "@/lib/constant";
 // Farcaster mini app manifest. accountAssociation must be signed by the
 // owner's Farcaster account for the deployed domain (Phase 5).
-const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+const appUrl = APP_URL;
 
 export async function GET() {
   const accountAssociation = process.env.FARCASTER_ACCOUNT_ASSOCIATION

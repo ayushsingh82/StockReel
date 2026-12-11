@@ -1,3 +1,4 @@
+import { APP_URL } from "@/lib/constant";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -8,7 +9,7 @@ import { getQuotes, type Quote } from "@/lib/quotes";
 
 // A basket someone shared: /basket?t=NVDA:5,TSLA:3. Opens as a mini app with
 // the legs pre-filled; the buyer still confirms everything.
-const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+const appUrl = APP_URL;
 type Props = { searchParams: Promise<{ t?: string }> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
